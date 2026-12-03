@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest with context %}
+{% block title %}Распределение · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="hat-stage" style="--c: {{ house.color }}; --a: {{ house.accent }}">
+  <div class="hat-glow" aria-hidden="true"></div>
+
+  <div class="hat-thinking">
+    <svg class="hat" viewBox="0 0 200 170" aria-hidden="true">
+      <path d="M40 132 C 62 118, 72 92, 82 66 C 90 46, 96 26, 118 8 C 112 30, 118 44, 126 58 C 136 76, 140 104, 160 132 Z"
+            fill="#2a231b" stroke="#c9a45c" stroke-opacity=".55" stroke-width="1.5"/>
+      <path d="M78 92 C 92 98, 112 98, 132 90" fill="none" stroke="#c9a45c" stroke-opacity=".45" stroke-width="1.5"/>
+      <path d="M88 74 C 98 79, 112 78, 124 72" fill="none" stroke="#c9a45c" stroke-opacity=".3" stroke-width="1.2"/>
+      <ellipse cx="100" cy="136" rx="86" ry="16" fill="#1f1a14" stroke="#c9a45c" stroke-opacity=".55" stroke-width="1.5"/>
+      <ellipse cx="100" cy="132" rx="58" ry="7" fill="#14110d"/>
+    </svg>
+    <p class="eyebrow">Распределяющая шляпа</p>
+    <h1 class="hat-name">{{ rider.name }}</h1>
+    <p class="hat-phrase" id="phrase">&nbsp;</p>
+  </div>
+
+  <div class="hat-result">
+    <div class="hat-crest">{{ crest(rider.house, 120) }}</div>
+    <p class="eyebrow">{{ rider.name }} — факультет</p>
+    <div class="hat-house">{{ house.name }}</div>
+    <p class="motto">{{ house.motto }}</p>
+    <div class="hat-actions">
+      {% if is_admin %}<a class="btn" href="{{ url_for('admin') }}">Вернуться в кабинет</a>{% endif %}
+      <a class="btn ghost" href="{{ url_for('riders_page') }}#{{ rider.house }}">К факультету</a>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var phrases = {{ phrases|tojson }};
+    var el = document.getElementById('phrase');
+    var stage = document.querySelector('.hat-stage');
+    var i = 0;
+    function next() {
+      if (i < phrases.length) {
+        el.textContent = phrases[i++];
+        el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
+        setTimeout(next, 1700);
+      } else {
+        stage.classList.add('revealed');
+      }
+    }
+    setTimeout(next, 600);
+  })();
+</script>
+{% endblock %}

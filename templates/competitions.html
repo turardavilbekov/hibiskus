@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest, place with context %}
+{% block title %}Соревнования · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Фиксированная дистанция на время</p>
+  <h1>Соревнования</h1>
+</header>
+<div class="comp-list">
+{% for c in competitions %}
+  <a class="panel comp-card" href="{{ url_for('competition_page', comp_id=c.id) }}">
+    <div class="comp-info">
+      <p class="eyebrow">{{ c.date|dmy }} · {{ c.distance_km|km }} км</p>
+      <h2>{{ c.name }}</h2>
+    </div>
+    <ol class="podium-mini">
+      {% for p in podiums[c.id] %}
+        <li>{{ place(p.place) }} {{ crest(p.house, 14) }} <span class="pm-name">{{ p.name }}</span> <span class="muted tnum">{{ p.time_sec|time }}</span></li>
+      {% else %}
+        <li class="muted">Результатов пока нет</li>
+      {% endfor %}
+    </ol>
+  </a>
+{% else %}
+  <p class="panel empty">Соревнований ещё не проводилось.</p>
+{% endfor %}
+</div>
+{% endblock %}

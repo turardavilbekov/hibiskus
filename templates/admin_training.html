@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest with context %}
+{% block title %}Тренировка · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Кабинет</p>
+  <h1>{{ 'Изменить тренировку' if training else 'Новая тренировка' }}</h1>
+</header>
+<section class="panel">
+  {% if not riders %}
+    <p class="empty">Сначала добавьте участников в <a href="{{ url_for('admin') }}">кабинете</a>.</p>
+  {% else %}
+  <form method="post" class="form">
+    <div class="form-grid">
+      <label>Дата <input type="date" name="date" value="{{ values.get('date', '') }}" required></label>
+      <label>Тема <input name="title" value="{{ values.get('title', '') }}" placeholder="Необязательно, например «Погоня за снитчем»"></label>
+    </div>
+    <p class="hint">Заполните километраж только тем, кто был на тренировке. Пустые поля пропускаются.</p>
+    {% for key, h in HOUSES.items() %}
+      {% set members = riders|selectattr('house', 'equalto', key)|list %}
+      {% if members %}
+      <fieldset class="entry-group" style="--c: {{ h.color }}">
+        <legend>{{ crest(key, 20) }} {{ h.name }}</legend>
+        {% for r in members %}
+          <label class="entry">
+            <span>{{ r.name }}</span>
+            <span class="entry-input"><input name="km_{{ r.id }}" value="{{ values.get('km_' ~ r.id, '') }}" inputmode="decimal" placeholder="0" class="km-input"><i>км</i></span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+    {% endfor %}
+    <div class="form-foot">
+      <span class="total">Итого <b id="total">0</b> км</span>
+      <a class="btn ghost" href="{{ url_for('admin') }}">Отмена</a>
+      <button class="btn">Сохранить</button>
+    </div>
+  </form>
+  <script>
+    (function () {
+      var inputs = document.querySelectorAll('.km-input'), out = document.getElementById('total');
+      function sum() {
+        var t = 0;
+        inputs.forEach(function (i) { var v = parseFloat(i.value.replace(',', '.')); if (v > 0) t += v; });
+        out.textContent = Math.round(t * 100) / 100;
+      }
+      inputs.forEach(function (i) { i.addEventListener('input', sum); });
+      sum();
+    })();
+  </script>
+  {% endif %}
+</section>
+{% endblock %}

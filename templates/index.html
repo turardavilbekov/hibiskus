@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest, place with context %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Кубок школы · Сайкл</p>
+  <h1>Кубок <em>факультетов</em></h1>
+  <p class="lede">Каждый километр на велотренажёре — очки в копилку вашего факультета.</p>
+</section>
+
+<section class="standings">
+  {% for h in houses %}
+  <a class="standing" href="{{ url_for('riders_page') }}#{{ h.key }}" style="--c: {{ h.color }}; --a: {{ h.accent }}; --i: {{ loop.index0 }}">
+    <div class="standing-top">
+      <span class="standing-rank">{{ '%02d'|format(loop.index) }}</span>
+      {% if loop.first and h.points > 0 %}<span class="tag">Лидирует</span>{% endif %}
+    </div>
+    <div class="vial" aria-hidden="true">
+      <div class="vial-glass"><div class="vial-fill" style="--fill: {{ h.fill }}%"></div></div>
+    </div>
+    <div class="standing-crest">{{ crest(h.key, 34) }}</div>
+    <div class="standing-name">{{ h.name }}</div>
+    <div class="standing-points">{{ h.points }}</div>
+    <div class="standing-meta">{{ h.km|km }} км <span class="dot"></span> {{ h.count }} уч.</div>
+  </a>
+  {% endfor %}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Лучшие наездники</h2>
+      <a class="link-more" href="{{ url_for('riders_page') }}">Все участники</a>
+    </div>
+    {% if riders %}
+    <table class="table">
+      <thead><tr><th></th><th>Участник</th><th class="num">Км</th><th class="num">Очки</th></tr></thead>
+      <tbody>
+      {% for r in riders %}
+        <tr>
+          <td class="w-place">{{ place(loop.index) }}</td>
+          <td>
+            <div class="who">
+              {{ crest(r.house, 18) }}
+              <a href="{{ url_for('rider_page', rider_id=r.id) }}">{{ r.name }}</a>
+              {% if r.medals %}<span class="medals" title="Призовых мест: {{ r.medals }}">{{ r.medals }}</span>{% endif %}
+            </div>
+          </td>
+          <td class="num muted">{{ r.km|km }}</td>
+          <td class="num strong">{{ r.points }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">Пока никто не распределён. Шляпа ждёт первых учеников.</p>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Тренировки</h2></div>
+      {% for t in trainings %}
+        <div class="row">
+          <div>
+            <div class="row-title">{{ t.title or 'Тренировка' }}</div>
+            <div class="row-sub">{{ t.date|dmy }}</div>
+          </div>
+          <div class="row-val">{{ t.km|km }} <small>км · {{ t.riders }} уч.</small></div>
+        </div>
+      {% else %}
+        <p class="empty">Тренировок ещё не было.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Соревнования</h2>
+        <a class="link-more" href="{{ url_for('competitions_page') }}">Все</a>
+      </div>
+      {% for c in competitions %}
+        <a class="row row-link" href="{{ url_for('competition_page', comp_id=c.id) }}">
+          <div>
+            <div class="row-title">{{ c.name }}</div>
+            <div class="row-sub">{{ c.date|dmy }} · {{ c.distance_km|km }} км</div>
+          </div>
+          <div class="row-val">
+            {% if podiums[c.id] %}{{ podiums[c.id][0].name }} <small>{{ podiums[c.id][0].time_sec|time }}</small>{% else %}<small>нет результатов</small>{% endif %}
+          </div>
+        </a>
+      {% else %}
+        <p class="empty">Соревнований ещё не проводилось.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel rules">
+      <div class="panel-head"><h2>Правила начисления</h2></div>
+      <dl>
+        <div><dt>Тренировка</dt><dd>{{ rules.km }} очко за каждый километр</dd></div>
+        <div><dt>Соревнование</dt><dd>{{ rules.places|join(' · ') }} за 1–{{ rules.places|length }} места</dd></div>
+        <div><dt>Участие</dt><dd>{{ rules.part }} очков при месте ниже {{ rules.places|length }}-го</dd></div>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

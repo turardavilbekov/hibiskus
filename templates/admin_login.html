@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Вход · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow center">Только для тренеров</p>
+  <h1 class="center">Кабинет</h1>
+  <form method="post" class="form">
+    <label>Пароль
+      <input type="password" name="password" autofocus required>
+    </label>
+    <button class="btn wide">Войти</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest, place with context %}
+{% block title %}{{ rider.name }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+{% set h = HOUSES[rider.house] %}
+<section class="profile" style="--c: {{ h.color }}; --a: {{ h.accent }}">
+  <div class="profile-id">
+    {{ crest(rider.house, 72) }}
+    <div>
+      <p class="eyebrow">{{ h.name }}</p>
+      <h1>{{ rider.name }}</h1>
+    </div>
+  </div>
+  <dl class="stats">
+    <div><dt>Очки</dt><dd>{{ stats.points }}</dd></div>
+    <div><dt>Километры</dt><dd>{{ stats.km|km }}</dd></div>
+    <div><dt>Тренировки</dt><dd>{{ stats.sessions }}</dd></div>
+    <div><dt>Рейтинг</dt><dd>{{ rank }}<small>/{{ total }}</small></dd></div>
+  </dl>
+</section>
+
+<div class="grid-2 even">
+  <section class="panel">
+    <div class="panel-head"><h2>Тренировки</h2></div>
+    {% for t in trainings %}
+      <div class="row">
+        <div>
+          <div class="row-title">{{ t.title or 'Тренировка' }}</div>
+          <div class="row-sub">{{ t.date|dmy }}</div>
+        </div>
+        <div class="row-val">{{ t.km|km }} <small>км</small></div>
+      </div>
+    {% else %}
+      <p class="empty">Пока нет тренировок.</p>
+    {% endfor %}
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Соревнования</h2></div>
+    {% for r in comp_results %}
+      <a class="row row-link" href="{{ url_for('competition_page', comp_id=r.comp.id) }}">
+        <div class="who">
+          {{ place(r.place) }}
+          <div>
+            <div class="row-title">{{ r.comp.name }}</div>
+            <div class="row-sub">{{ r.comp.date|dmy }} · {{ r.comp.distance_km|km }} км</div>
+          </div>
+        </div>
+        <div class="row-val">{{ r.time_sec|time }} <small>+{{ r.points }}</small></div>
+      </a>
+    {% else %}
+      <p class="empty">Пока не участвовал(а).</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

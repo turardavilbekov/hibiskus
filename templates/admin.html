@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest with context %}
+{% block title %}Кабинет · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="page-head row-head">
+  <div>
+    <p class="eyebrow">Администрирование</p>
+    <h1>Кабинет</h1>
+  </div>
+  <form method="post" action="{{ url_for('admin_logout') }}"><button class="btn ghost small">Выйти</button></form>
+</header>
+
+{% if default_password %}
+  <div class="flash flash-error">Используется пароль по умолчанию. Задайте переменную окружения ADMIN_PASSWORD, прежде чем показывать сайт другим.</div>
+{% endif %}
+
+<div class="action-grid">
+  <section class="panel action">
+    <p class="eyebrow">После занятия</p>
+    <h2>Записать тренировку</h2>
+    <p class="muted">Километраж всей группы одной формой.</p>
+    <a class="btn" href="{{ url_for('admin_training') }}">Новая тренировка</a>
+  </section>
+
+  <section class="panel action">
+    <p class="eyebrow">Новичок</p>
+    <h2>Добавить участника</h2>
+    <form method="post" action="{{ url_for('admin_rider_add') }}" class="form">
+      <input name="name" required placeholder="Имя и фамилия" aria-label="Имя">
+      <div class="form-row">
+        <select name="house" aria-label="Факультет">
+          <option value="hat" selected>Решит Шляпа</option>
+          {% for key, h in HOUSES.items() %}<option value="{{ key }}">{{ h.name }}</option>{% endfor %}
+        </select>
+        <button class="btn">Распределить</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel action">
+    <p class="eyebrow">Старт</p>
+    <h2>Новое соревнование</h2>
+    <form method="post" action="{{ url_for('admin_competition_new') }}" class="form">
+      <input name="name" required placeholder="Название" aria-label="Название">
+      <div class="form-row">
+        <input type="date" name="date" value="{{ today }}" required aria-label="Дата">
+        <input name="distance" inputmode="decimal" required placeholder="Дистанция, км" aria-label="Дистанция, км">
+      </div>
+      <button class="btn">Создать и внести время</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Участники <span class="count">{{ riders|length }}</span></h2></div>
+  {% if riders %}
+  <div class="rider-list">
+    {% for r in riders %}
+      <div class="rider-row" style="--c: {{ HOUSES[r.house].color }}">
+        {{ crest(r.house, 22) }}
+        <form method="post" action="{{ url_for('admin_rider_update', rider_id=r.id) }}" class="row-form">
+          <input name="name" value="{{ r.name }}" required aria-label="Имя">
+          <select name="house" aria-label="Факультет">
+            {% for key, h in HOUSES.items() %}<option value="{{ key }}" {{ 'selected' if key == r.house }}>{{ h.name }}</option>{% endfor %}
+          </select>
+          <button class="btn ghost small">Сохранить</button>
+        </form>
+        <div class="actions">
+          <a class="btn ghost small" href="{{ url_for('hat_page', rider_id=r.id) }}">Церемония</a>
+          <form method="post" action="{{ url_for('admin_rider_delete', rider_id=r.id) }}"
+                onsubmit="return confirm('Удалить участника и все его результаты?')">
+            <button class="btn danger small">Удалить</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="empty">Добавьте первого участника.</p>
+  {% endif %}
+</section>
+
+<div class="grid-2 even">
+  <section class="panel">
+    <div class="panel-head"><h2>Тренировки</h2></div>
+    {% for t in trainings %}
+      <div class="row">
+        <div>
+          <div class="row-title">{{ t.title or 'Тренировка' }}</div>
+          <div class="row-sub">{{ t.date|dmy }} · {{ t.riders }} уч. · {{ t.km|km }} км</div>
+        </div>
+        <div class="actions">
+          <a class="btn ghost small" href="{{ url_for('admin_training', training_id=t.id) }}">Изменить</a>
+          <form method="post" action="{{ url_for('admin_training_delete', training_id=t.id) }}" onsubmit="return confirm('Удалить тренировку?')">
+            <button class="btn danger small" aria-label="Удалить">Удалить</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p class="empty">Пока нет.</p>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Соревнования</h2></div>
+    {% for c in competitions %}
+      <div class="row">
+        <div>
+          <div class="row-title">{{ c.name }}</div>
+          <div class="row-sub">{{ c.date|dmy }} · {{ c.distance_km|km }} км · {{ c.riders }} уч.</div>
+        </div>
+        <div class="actions">
+          <a class="btn ghost small" href="{{ url_for('admin_competition', comp_id=c.id) }}">Результаты</a>
+          <form method="post" action="{{ url_for('admin_competition_delete', comp_id=c.id) }}" onsubmit="return confirm('Удалить соревнование со всеми результатами?')">
+            <button class="btn danger small">Удалить</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p class="empty">Пока нет.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

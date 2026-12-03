@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest with context %}
+{% block title %}Результаты соревнования · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Кабинет</p>
+  <h1>Результаты соревнования</h1>
+</header>
+<section class="panel">
+  <form method="post" class="form">
+    <div class="form-grid three">
+      <label>Название <input name="name" value="{{ values.get('name', '') }}" required></label>
+      <label>Дата <input type="date" name="date" value="{{ values.get('date', '') }}" required></label>
+      <label>Дистанция, км <input name="distance" value="{{ values.get('distance', '') }}" inputmode="decimal" required></label>
+    </div>
+    <p class="hint">Время — <b>мм:сс</b> или <b>ч:мм:сс</b>, можно с десятыми (12:34.5). Места и очки считаются автоматически. Пустое поле — не участвовал.</p>
+    {% if not riders %}
+      <p class="empty">Сначала добавьте участников в <a href="{{ url_for('admin') }}">кабинете</a>.</p>
+    {% endif %}
+    {% for key, h in HOUSES.items() %}
+      {% set members = riders|selectattr('house', 'equalto', key)|list %}
+      {% if members %}
+      <fieldset class="entry-group" style="--c: {{ h.color }}">
+        <legend>{{ crest(key, 20) }} {{ h.name }}</legend>
+        {% for r in members %}
+          <label class="entry">
+            <span>{{ r.name }}</span>
+            <span class="entry-input"><input name="time_{{ r.id }}" value="{{ values.get('time_' ~ r.id, '') }}" placeholder="мм:сс" inputmode="decimal"></span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+    {% endfor %}
+    <div class="form-foot">
+      <a class="btn ghost" href="{{ url_for('admin') }}">Отмена</a>
+      <button class="btn">Сохранить результаты</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

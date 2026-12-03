@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        {{ SITE_NAME }}
+      </a>
+      <nav>
+        {% set ep = request.endpoint or '' %}
+        <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">Кубок</a>
+        <a href="{{ url_for('riders_page') }}" class="{{ 'active' if ep in ('riders_page', 'rider_page') }}">Факультеты</a>
+        <a href="{{ url_for('competitions_page') }}" class="{{ 'active' if ep.startswith('competition') }}">Соревнования</a>
+        {% if is_admin %}
+          <a href="{{ url_for('admin') }}" class="nav-cta {{ 'active' if ep.startswith('admin') }}">Кабинет</a>
+        {% else %}
+          <a href="{{ url_for('admin_login') }}" class="nav-cta">Войти</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <span class="rule"></span>
+    <p>Тематические сайкл-тренировки</p>
+  </footer>
+</body>
+</html>

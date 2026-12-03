@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest, place with context %}
+{% block title %}{{ comp.name }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">{{ comp.date|dmy }} · дистанция {{ comp.distance_km|km }} км</p>
+  <h1>{{ comp.name }}</h1>
+  {% if is_admin %}<a class="btn ghost small" href="{{ url_for('admin_competition', comp_id=comp.id) }}">Редактировать результаты</a>{% endif %}
+</header>
+
+{% if results %}
+<section class="podium">
+  {% for r in results[:3] %}
+    <div class="podium-step step-{{ r.place }}" style="--c: {{ HOUSES[r.house].color }}">
+      {{ crest(r.house, 40) }}
+      <a class="podium-name" href="{{ url_for('rider_page', rider_id=r.rider_id) }}">{{ r.name }}</a>
+      <div class="podium-time">{{ r.time_sec|time }}</div>
+      <div class="podium-base"><span>{{ r.place }}</span></div>
+    </div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <table class="table">
+    <thead><tr><th></th><th>Участник</th><th class="hide-sm">Факультет</th><th class="num">Время</th><th class="num hide-sm">Ср. скорость</th><th class="num">Очки</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td class="w-place">{{ place(r.place) }}</td>
+        <td><span class="who"><span class="show-sm">{{ crest(r.house, 16) }}</span><a href="{{ url_for('rider_page', rider_id=r.rider_id) }}">{{ r.name }}</a></span></td>
+        <td class="hide-sm"><span class="who">{{ crest(r.house, 16) }} <span class="muted">{{ HOUSES[r.house].name }}</span></span></td>
+        <td class="num strong">{{ r.time_sec|time }}</td>
+        <td class="num muted hide-sm">{{ '%.1f'|format(r.speed) }} км/ч</td>
+        <td class="num">+{{ r.points }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+  <p class="panel empty">Результатов пока нет.</p>
+{% endif %}
+{% endblock %}

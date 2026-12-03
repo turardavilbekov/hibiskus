@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crest, place with context %}
+{% block title %}Факультеты · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Состав</p>
+  <h1>Факультеты</h1>
+</header>
+<div class="houses-grid">
+  {% for h in houses %}
+  <section class="panel house-panel" id="{{ h.key }}" style="--c: {{ h.color }}; --a: {{ h.accent }}">
+    <div class="house-head">
+      {{ crest(h.key, 52) }}
+      <div>
+        <h2>{{ h.name }}</h2>
+        <p class="motto">{{ h.motto }}</p>
+      </div>
+      <div class="house-total">
+        <span>{{ h.points }}</span>
+        <small>очков</small>
+      </div>
+    </div>
+    {% if h.members %}
+    <table class="table">
+      <thead><tr><th></th><th>Участник</th><th class="num">Трен.</th><th class="num">Км</th><th class="num">Очки</th></tr></thead>
+      <tbody>
+      {% for r in h.members %}
+        <tr>
+          <td class="w-place">{{ place(loop.index) }}</td>
+          <td><a href="{{ url_for('rider_page', rider_id=r.id) }}">{{ r.name }}</a>{% if r.medals %} <span class="medals" title="Призовых мест: {{ r.medals }}">{{ r.medals }}</span>{% endif %}</td>
+          <td class="num muted">{{ r.sessions }}</td>
+          <td class="num muted">{{ r.km|km }}</td>
+          <td class="num strong">{{ r.points }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">Пока пусто.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
